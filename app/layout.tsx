@@ -4,6 +4,7 @@ import Script from 'next/script';
 import { JsonLd } from '@/components/json-ld';
 import { SmoothScroll } from '@/components/motion/smooth-scroll';
 import { RevealObserver } from '@/components/motion/reveal-observer';
+import { SeasonalTheme } from '@/components/seasonal-theme';
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, organizationSchema } from '@/lib/seo';
 import './globals.css';
 
@@ -88,6 +89,7 @@ export default function RootLayout({
       </head>
       <body className="bg-paper font-sans text-[1.0625rem] text-ink antialiased">
         <SmoothScroll>{children}</SmoothScroll>
+        <SeasonalTheme />
         <RevealObserver />
         {/* Google Tag (gtag.js), loaded after the page is interactive so it doesn't compete with first paint */}
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-P17FFSKJVN" strategy="afterInteractive" />
