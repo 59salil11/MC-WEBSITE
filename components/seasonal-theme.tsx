@@ -528,8 +528,10 @@ export function SeasonalTheme() {
   const [dismissed, setDismissed] = useState(false);
 
   // Midnight Eastern (EST, UTC-5) on Jan 1 of the upcoming year.
+  const countdownYear =
+    active?.season === 'newyear' ? active.year : active?.season === 'christmas' ? active.year + 1 : null;
   const countdownTarget =
-    active?.season === 'newyear' ? Date.parse(`${active.year}-01-01T00:00:00-05:00`) : null;
+    countdownYear !== null ? Date.parse(`${countdownYear}-01-01T00:00:00-05:00`) : null;
   const remaining = useRemaining(countdownTarget);
   const counting = remaining !== null && remaining > 0;
 
@@ -602,7 +604,7 @@ export function SeasonalTheme() {
           style={{ backgroundColor: config.pill, color: config.pillText }}
         >
           {counting ? (
-            <Countdown remaining={remaining ?? 0} year={active.year} />
+            <Countdown remaining={remaining ?? 0} year={countdownYear ?? active.year} />
           ) : (
             <span>{config.message(active.year)}</span>
           )}
