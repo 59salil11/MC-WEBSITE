@@ -485,9 +485,53 @@ function SeasonCanvas({ season }: { season: Season }) {
   );
 }
 
+function useRemaining(target: number | null) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (target === null) return;
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [target]);
+  return target === null ? null : Math.max(0, target - now);
+}
+
+function Countdown({ remaining, year }: { remaining: number; year: number }) {
+  const total = Math.floor(remaining / 1000);
+  const units = [
+    { label: 'days', value: Math.floor(total / 86400) },
+    { label: 'hrs', value: Math.floor((total % 86400) / 3600) },
+    { label: 'min', value: Math.floor((total % 3600) / 60) },
+    { label: 'sec', value: total % 60 },
+  ];
+  return (
+    <div className="flex flex-col gap-1" role="timer" aria-label={`Countdown to New Year ${year}`}>
+      <span className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-80">
+        Countdown to {year}
+      </span>
+      <div className="flex items-end gap-2.5">
+        {units.map((unit) => (
+          <div key={unit.label} className="flex items-baseline gap-0.5">
+            <span className="text-lg font-semibold leading-none tabular-nums">
+              {String(unit.value).padStart(2, '0')}
+            </span>
+            <span className="text-[10px] opacity-70">{unit.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function SeasonalTheme() {
   const [active, setActive] = useState<{ season: Season; year: number } | null>(null);
   const [dismissed, setDismissed] = useState(false);
+
+  // Midnight Eastern (EST, UTC-5) on Jan 1 of the upcoming year.
+  const countdownTarget =
+    active?.season === 'newyear' ? Date.parse(`${active.year}-01-01T00:00:00-05:00`) : null;
+  const remaining = useRemaining(countdownTarget);
+  const counting = remaining !== null && remaining > 0;
 
   useEffect(() => {
     const update = () => {
@@ -505,7 +549,9 @@ export function SeasonalTheme() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const bannerKey = active ? `seasonal-banner-${active.season}-${active.year}` : null;
+  const bannerKey = active
+    ? `seasonal-banner-${active.season}-${active.year}${counting ? '-countdown' : ''}`
+    : null;
 
   useEffect(() => {
     if (!bannerKey) return;
@@ -513,12 +559,14 @@ export function SeasonalTheme() {
       setDismissed(true);
       return;
     }
+    setDismissed(false);
+    if (counting) return;
     const hide = window.setTimeout(() => {
       setDismissed(true);
       sessionStorage.setItem(bannerKey, '1');
     }, 8000);
     return () => window.clearTimeout(hide);
-  }, [bannerKey]);
+  }, [bannerKey, counting]);
 
   const dismiss = () => {
     setDismissed(true);
@@ -547,11 +595,17 @@ export function SeasonalTheme() {
       <SeasonCanvas season={active.season} />
       {!dismissed && (
         <div
-          role="status"
-          className="fixed bottom-4 right-4 z-[61] flex items-center gap-2 rounded-full border border-white/15 py-1.5 pl-3.5 pr-1.5 text-xs font-medium tracking-wide shadow-lg backdrop-blur-sm"
+          role={counting ? undefined : 'status'}
+          className={`fixed bottom-4 right-4 z-[61] flex items-center gap-2 border border-white/15 text-xs font-medium tracking-wide shadow-lg backdrop-blur-sm ${
+            counting ? 'items-start rounded-2xl py-2.5 pl-4 pr-1.5' : 'rounded-full py-1.5 pl-3.5 pr-1.5'
+          }`}
           style={{ backgroundColor: config.pill, color: config.pillText }}
         >
-          <span>{config.message(active.year)}</span>
+          {counting ? (
+            <Countdown remaining={remaining ?? 0} year={active.year} />
+          ) : (
+            <span>{config.message(active.year)}</span>
+          )}
           <button
             type="button"
             onClick={dismiss}
