@@ -30,6 +30,52 @@ const SEASONS: Record<
   },
 };
 
+const svgCursor = (svg: string, hotspot: number) =>
+  `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${hotspot} ${hotspot}, pointer`;
+
+const CURSORS: Record<Season, string> = {
+  christmas: svgCursor(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect x="13" y="3" width="6" height="5" rx="1" fill="#d4a017" stroke="#7c5a00"/><circle cx="16" cy="19" r="11" fill="#c81e1e" stroke="#fff" stroke-width="1.5"/><path d="M8 17c3 2 13 2 16 0" stroke="#f5c542" stroke-width="2" fill="none"/><circle cx="12" cy="15" r="2" fill="#fff" opacity=".7"/></svg>',
+    16,
+  ),
+  newyear: svgCursor(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M16 2l4 9 10 1-7.5 7 2 10-8.5-5-8.5 5 2-10L2 12l10-1z" fill="#f5c542" stroke="#7c5a00" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    16,
+  ),
+  valentine: svgCursor(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M16 28S3 20 3 11a6.5 6.5 0 0 1 13-2 6.5 6.5 0 0 1 13 2c0 9-13 17-13 17z" fill="#e11d48" stroke="#fff" stroke-width="1.5"/></svg>',
+    16,
+  ),
+};
+
+const LIGHT_COLORS: Record<Season, string[]> = {
+  christmas: ['#ef4444', '#22c55e', '#f5c542', '#3b82f6'],
+  newyear: ['#f5c542', '#ffffff', '#fde68a'],
+  valentine: ['#e11d48', '#fb7185', '#ffffff'],
+};
+
+function LightStrip({ season }: { season: Season }) {
+  const colors = LIGHT_COLORS[season];
+  return (
+    <div
+      aria-hidden="true"
+      className="seasonal-lights pointer-events-none fixed inset-x-0 top-0 z-[61] flex h-2 justify-between overflow-hidden px-2"
+    >
+      {Array.from({ length: 40 }, (_, i) => (
+        <span
+          key={i}
+          className="seasonal-bulb mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full"
+          style={{
+            backgroundColor: colors[i % colors.length],
+            boxShadow: `0 0 6px 1px ${colors[i % colors.length]}`,
+            animationDelay: `${(i % 4) * 0.4}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function storeDate(now: Date) {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: STORE_TIME_ZONE,
@@ -56,7 +102,49 @@ function previewOverride(): Season | null {
   return value === 'christmas' || value === 'newyear' || value === 'valentine' ? value : null;
 }
 
-type Particle = { x: number; y: number; r: number; vy: number; vx: number; phase: number; color: string; spin: number };
+type Particle = {
+  x: number;
+  y: number;
+  r: number;
+  vy: number;
+  vx: number;
+  phase: number;
+  color: string;
+  spin: number;
+  kind: 'dot' | 'flake' | 'sparkle';
+};
+
+type Spark = { x: number; y: number; vx: number; vy: number; life: number; color: string };
+
+function drawFlake(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, angle: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.lineWidth = 1.1;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    ctx.rotate(Math.PI / 3);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -size);
+    ctx.moveTo(0, -size * 0.55);
+    ctx.lineTo(-size * 0.25, -size * 0.75);
+    ctx.moveTo(0, -size * 0.55);
+    ctx.lineTo(size * 0.25, -size * 0.75);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawSparkle(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - size);
+  ctx.quadraticCurveTo(x, y, x + size, y);
+  ctx.quadraticCurveTo(x, y, x, y + size);
+  ctx.quadraticCurveTo(x, y, x - size, y);
+  ctx.quadraticCurveTo(x, y, x, y - size);
+  ctx.fill();
+}
 
 function drawHeart(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
   ctx.beginPath();
@@ -81,24 +169,51 @@ function SeasonCanvas({ season }: { season: Season }) {
     let width = 0;
     let height = 0;
     let particles: Particle[] = [];
+    let sparks: Spark[] = [];
     let frame = 0;
+    let lastBurst = 0;
 
     const spawn = (anywhere: boolean): Particle => {
-      const base =
-        season === 'christmas'
-          ? { r: 1 + Math.random() * 2.6, vy: 0.4 + Math.random() * 0.9 }
-          : season === 'newyear'
-            ? { r: 2 + Math.random() * 3, vy: 0.8 + Math.random() * 1.2 }
-            : { r: 8 + Math.random() * 8, vy: 0.4 + Math.random() * 0.6 };
+      const roll = Math.random();
+      let base: Pick<Particle, 'r' | 'vy' | 'kind'>;
+      if (season === 'christmas') {
+        base =
+          roll < 0.22
+            ? { r: 5 + Math.random() * 5, vy: 0.5 + Math.random() * 0.6, kind: 'flake' }
+            : { r: 1 + Math.random() * 2.6, vy: 0.4 + Math.random() * 0.9, kind: 'dot' };
+      } else if (season === 'newyear') {
+        base =
+          roll < 0.2
+            ? { r: 3 + Math.random() * 3, vy: 0.5 + Math.random() * 0.6, kind: 'sparkle' }
+            : { r: 2 + Math.random() * 3, vy: 0.8 + Math.random() * 1.2, kind: 'dot' };
+      } else {
+        base =
+          roll < 0.35
+            ? { r: 2.5 + Math.random() * 3, vy: -(0.3 + Math.random() * 0.5), kind: 'sparkle' }
+            : { r: 8 + Math.random() * 9, vy: -(0.35 + Math.random() * 0.6), kind: 'dot' };
+      }
+      const rising = base.vy < 0;
       return {
         x: Math.random() * width,
-        y: anywhere ? Math.random() * height : -20,
+        y: anywhere ? Math.random() * height : rising ? height + 20 : -20,
         vx: (Math.random() - 0.5) * 0.4,
         phase: Math.random() * Math.PI * 2,
         spin: Math.random() * Math.PI,
         color: colors[Math.floor(Math.random() * colors.length)],
         ...base,
       };
+    };
+
+    const burst = () => {
+      const cx = width * (0.15 + Math.random() * 0.7);
+      const cy = height * (0.15 + Math.random() * 0.35);
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const count = 46;
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        const speed = 1.6 + Math.random() * 1.6;
+        sparks.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, color });
+      }
     };
 
     const resize = () => {
@@ -108,22 +223,54 @@ function SeasonCanvas({ season }: { season: Season }) {
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const density = season === 'valentine' ? 40000 : 14000;
-      const count = Math.min(season === 'valentine' ? 18 : 60, Math.round((width * height) / density));
+      const density = season === 'valentine' ? 26000 : 11000;
+      const count = Math.min(season === 'valentine' ? 32 : 85, Math.round((width * height) / density));
       particles = Array.from({ length: count }, () => spawn(true));
     };
 
-    const tick = () => {
+    const tick = (time: number) => {
       ctx.clearRect(0, 0, width, height);
+
+      if (season === 'newyear') {
+        if (time - lastBurst > 1600) {
+          burst();
+          lastBurst = time;
+        }
+        ctx.shadowBlur = 0;
+        for (const s of sparks) {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vx *= 0.97;
+          s.vy = s.vy * 0.97 + 0.035;
+          s.life -= 0.012;
+          ctx.globalAlpha = Math.max(0, s.life) * 0.85;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        sparks = sparks.filter((s) => s.life > 0);
+      }
+
       for (const p of particles) {
         p.phase += 0.01;
-        p.spin += 0.05;
+        p.spin += p.kind === 'flake' ? 0.008 : 0.05;
         p.y += p.vy;
         p.x += p.vx + Math.sin(p.phase) * 0.35;
-        if (p.y > height + 20) Object.assign(p, spawn(false));
+        if (p.y > height + 20 || p.y < -30) Object.assign(p, spawn(false));
 
         ctx.fillStyle = p.color;
-        if (season === 'christmas') {
+        ctx.strokeStyle = p.color;
+        if (p.kind === 'flake') {
+          ctx.globalAlpha = 0.75;
+          ctx.shadowColor = 'rgba(148, 163, 184, 0.6)';
+          ctx.shadowBlur = 2;
+          drawFlake(ctx, p.x, p.y, p.r, p.spin);
+        } else if (p.kind === 'sparkle') {
+          ctx.globalAlpha = 0.4 + Math.abs(Math.sin(p.phase * 4)) * 0.5;
+          ctx.shadowBlur = 0;
+          drawSparkle(ctx, p.x, p.y, p.r);
+        } else if (season === 'christmas') {
           ctx.globalAlpha = 0.7;
           ctx.shadowColor = 'rgba(148, 163, 184, 0.6)';
           ctx.shadowBlur = 2;
@@ -218,6 +365,17 @@ export function SeasonalTheme() {
 
   return (
     <>
+      <style>{`
+        @media (hover: hover) and (pointer: fine) {
+          a:hover, button:hover, [role="button"]:hover, summary:hover, label[for]:hover {
+            cursor: ${CURSORS[active.season]};
+          }
+        }
+        @keyframes seasonal-twinkle { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+        .seasonal-bulb { animation: seasonal-twinkle 1.6s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .seasonal-bulb { animation: none; } }
+      `}</style>
+      <LightStrip season={active.season} />
       <SeasonCanvas season={active.season} />
       {!dismissed && (
         <div
