@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Poppins } from 'next/font/google';
 import Script from 'next/script';
+import { Analytics } from '@vercel/analytics/next';
 import { JsonLd } from '@/components/json-ld';
 import { SmoothScroll } from '@/components/motion/smooth-scroll';
 import { RevealObserver } from '@/components/motion/reveal-observer';
@@ -101,6 +102,7 @@ export default function RootLayout({
             gtag('config', 'G-P17FFSKJVN');
           `}
         </Script>
+        <Analytics />
       </body>
     </html>
   );
