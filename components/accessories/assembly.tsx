@@ -161,7 +161,7 @@ export function AccessoryAssembly({ children }: { children?: ReactNode }) {
                   <span className="asm-glint" />
                 </div>
                 <div className="asm-pad">
-                  <Image src="/accessories/charger-pad.webp" alt="" fill sizes="160px" className="rounded-full" />
+                  <Image src="/accessories/charger-pad.webp" alt="Round wireless charging pad" fill sizes="160px" className="rounded-full" />
                 </div>
                 <span className="asm-badge">Charging · 15W</span>
               </div>
@@ -178,7 +178,7 @@ export function AccessoryAssembly({ children }: { children?: ReactNode }) {
                 </div>
                 <div className="asm-case asm-case-front" />
                 <div className="asm-glass">
-                  <Image src="/accessories/privacy-glass.webp" alt="" fill sizes="300px" />
+                  <Image src="/accessories/privacy-glass.webp" alt="Privacy tempered glass screen protector" fill sizes="300px" />
                   <span className="asm-sheen" />
                 </div>
                 <span className="asm-badge asm-badge-front">Privacy on</span>

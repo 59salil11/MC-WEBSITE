@@ -60,7 +60,20 @@ function cityState(location: StoreLocation) {
   return `${location.city}, ${location.state}`
 }
 
+const LOCATION_DESCRIPTION_OVERRIDES: Record<string, string> = {
+  "perimeter-mall":
+    "Need device repair in Dunwoody? Get same-day iPhone, Samsung, iPad & laptop repairs at Perimeter Mall. Walk-ins welcome; 30-day warranty included.",
+}
+
+function locationTitle(location: StoreLocation) {
+  const title = `Phone Repair ${location.name}, ${location.city} ${location.state} | ${SITE_NAME}`
+  if (title.length <= 60) return title
+  return `Phone Repair at ${location.name} in ${cityState(location)}`
+}
+
 function locationDescription(location: StoreLocation) {
+  const override = LOCATION_DESCRIPTION_OVERRIDES[location.slug]
+  if (override) return override
   return `Same-day iPhone, Samsung, iPad & laptop repair at ${location.name} in ${cityState(location)}. Screen & battery replacement, 30-day warranty, walk-ins welcome.`
 }
 
@@ -99,7 +112,7 @@ export function locationMetadata(slug: string): Metadata {
   if (!location) return {}
 
   const path = `/locations/${location.slug}`
-  const title = `Phone Repair ${location.name}, ${location.city} ${location.state} | ${SITE_NAME}`
+  const title = locationTitle(location)
   const description = locationDescription(location)
   const image = { url: location.image, alt: `Mobile Care USA phone repair store at ${location.name}` }
   const { city, name } = location

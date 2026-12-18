@@ -10,9 +10,9 @@ import { FadeIn, Parallax, Stagger, StaggerItem } from "@/components/motion/prim
 import { ClosingCta } from "@/components/home/sections"
 
 export const metadata: Metadata = {
-  title: "About Us | Mobile Care USA",
+  title: "About Mobile Care | Trusted Device Repair Experts in the USA",
   description:
-    "Learn the story behind Mobile Care USA: certified technicians, quality parts, and honest pricing across our mall-based repair stores in Georgia, Virginia, North Carolina, and Michigan.",
+    "Meet Mobile Care: trusted device repair with skilled technicians, quality-tested parts, free diagnosis, clear pricing, and a 30-day warranty. Find a store.",
   alternates: { canonical: "https://mobilecareusa.com/about" },
 }
 

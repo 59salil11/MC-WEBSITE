@@ -10,7 +10,7 @@ import { Accordion } from "@/components/motion/accordion"
 import { FadeIn, WordReveal } from "@/components/motion/primitives"
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions | Mobile Care USA",
+  title: "Mobile Device Repair FAQs: Repairs, Pricing & Warranty",
   description:
     "Answers to common questions about Mobile Care device repair: turnaround times, warranty, pricing, walk-ins, data safety, and the brands and devices we service.",
   alternates: { canonical: "https://mobilecareusa.com/faqs" },

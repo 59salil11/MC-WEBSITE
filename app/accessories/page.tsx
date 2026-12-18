@@ -12,9 +12,9 @@ import { accessoryBrands, monoLogo } from "@/lib/brands"
 import { AccessoryAssembly } from "@/components/accessories/assembly"
 
 export const metadata: Metadata = {
-  title: "Device Accessories | Mobile Care USA",
+  title: "Phone Accessories, Cases & Chargers | Mobile Care USA",
   description:
-    "Shop premium phone and device accessories from trusted brands: cases, chargers, power banks, audio, and screen protection from OtterBox, Belkin, Anker, Spigen, JBL, and more.",
+    "Find phone cases, chargers, audio, and screen protection from trusted brands. Get help choosing the right fit and screen protector fitted in store.",
   alternates: { canonical: "https://mobilecareusa.com/accessories" },
 }
 

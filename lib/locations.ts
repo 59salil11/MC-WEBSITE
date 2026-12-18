@@ -70,7 +70,7 @@ export const locations: StoreLocation[] = [
       { day: "Mon - Sat", time: "10:00 AM - 8:00 PM" },
       { day: "Sunday", time: "12:00 PM - 6:00 PM" },
     ],
-    image: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/southlake.jpg-cyX67ok0kHYNaPXsFzRqmfNPsFWY33.jpeg",
+    image: "/locations/southlake-mall.webp",
     directionsUrl:
       "https://www.google.com/maps/dir//Mobile+Care+Southlake+Mall,+1000+Southlake+Cir+%231123,+Morrow,+GA+30260/",
   },
@@ -90,7 +90,7 @@ export const locations: StoreLocation[] = [
       { day: "Fri - Sat", time: "11:00 AM - 8:00 PM" },
       { day: "Sunday", time: "12:00 PM - 6:00 PM" },
     ],
-    image: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/1-1rthSq43p4kpNrDLcfH1wcDlEz8SpR.jpg",
+    image: "/locations/augusta-mall.webp",
     directionsUrl:
       "https://www.google.com/maps/dir//mobile+care+augusta+mall/data=!4m6!4m5!1m1!4e2!1m2!1m1!1s0x88f9d39de4ce3a31:0xb9a94f1eb818376f?sa=X&ved=1t:3061&ictx=111",
   },
@@ -110,7 +110,7 @@ export const locations: StoreLocation[] = [
       { day: "Fri - Sat", time: "11:00 AM - 8:00 PM" },
       { day: "Sunday", time: "12:00 PM - 6:00 PM" },
     ],
-    image: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/lynnhaven.jpg-6s3aZDBwqPpwPuujrrkE9HTbvcZrJs.jpeg",
+    image: "/locations/lynnhaven-mall.webp",
     badge: "2 kiosks and 1 store",
     directionsUrl:
       "https://www.google.com/maps/dir//Mobile+Care+Lynnhaven+Mall,+701+Lynnhaven+Pkwy,+Virginia+Beach,+VA+23452/",
