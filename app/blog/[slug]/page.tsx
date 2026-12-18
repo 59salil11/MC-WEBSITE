@@ -25,7 +25,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const article = await getArticleBySlug(params.slug)
   if (!article) {
-    return { title: "Article not found | Mobile Care USA" }
+    return {
+      title: "Article Not Found | Mobile Care USA Phone Repair Blog",
+      description:
+        "This article could not be found. Browse the Mobile Care USA blog for phone repair tips, or return to the homepage to find a store near you.",
+      robots: { index: false, follow: true },
+    }
   }
   const url = `https://mobilecareusa.com/blog/${article.slug}`
   return {

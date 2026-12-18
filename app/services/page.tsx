@@ -15,7 +15,7 @@ import { services } from "@/lib/services"
 export const revalidate = 43200
 
 export const metadata: Metadata = {
-  title: "Phone & Tablet Repair Services in GA, VA, NC & MI | Mobile Care USA",
+  title: "Phone & Tablet Repair in GA, VA, NC & MI | Screen & Battery Repairs",
   description:
     "Screen, back glass, charging port, battery, camera, and water damage repair. Most repairs done in under an hour, backed by a 30-day warranty.",
   alternates: { canonical: "https://mobilecareusa.com/services" },

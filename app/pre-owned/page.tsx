@@ -11,7 +11,7 @@ import { FadeIn, Float, Stagger, StaggerItem, WordReveal } from "@/components/mo
 import { preOwnedBrands } from "@/lib/pre-owned"
 
 export const metadata: Metadata = {
-  title: "Certified Pre-Owned Phones | Mobile Care USA",
+  title: "Certified Pre-Owned iPhones & Samsung Galaxy | Mobile Care",
   description:
     "Shop certified pre-owned Apple iPhone and Samsung Galaxy phones. Fully unlocked, never repaired, and backed by a 60-day warranty. Browse by brand and series.",
   alternates: { canonical: "https://mobilecareusa.com/pre-owned" },
