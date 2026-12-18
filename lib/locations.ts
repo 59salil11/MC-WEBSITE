@@ -31,8 +31,7 @@ export const locations: StoreLocation[] = [
       { day: "Mon - Sat", time: "10:00 AM - 8:00 PM" },
       { day: "Sunday", time: "12:00 PM - 6:00 PM" },
     ],
-    image:
-      "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/cumberland.jpg-r6o3X74ufd6nWdNblq9vMz1Ig3D8XJ.jpeg",
+    image: "/locations/cumberland-mall.webp",
     directionsUrl:
       "https://www.google.com/maps/dir//Mobile+Care+Cumberland+Mall,+2860+Cumberland+Mall+Suite+%23+208,+Atlanta,+GA+30339/",
   },
