@@ -1,69 +1,54 @@
-import { services } from "@/lib/services"
-import { locations } from "@/lib/locations"
-import { preOwnedBrands } from "@/lib/pre-owned"
 import { SITE_URL } from "@/lib/seo"
-import { homeFaqs } from "@/lib/faqs"
 
-// Generated from the same data as the site so it never drifts out of date.
 // Format: https://llmstxt.org
 export const revalidate = 86400
 
-function hours(location: (typeof locations)[number]) {
-  return location.hours.map((h) => `${h.day} ${h.time}`).join("; ")
-}
+const LLMS_TXT = `# Mobile Care USA
+
+> Mobile Care USA provides walk-in phone, tablet, and laptop repairs at mall locations in Georgia, Virginia, North Carolina, and Michigan. Find repair services, starting prices, estimated repair times, store details, and warranty information.
+
+Most repairs are completed the same day. Repairs include a free diagnostic, a fixed quote for customer approval, and a 30-day warranty on parts and labor.
+
+## Core Content
+
+- [Mobile Care USA home](${SITE_URL}/) — Overview of repair services, devices, store locations, and customer reviews.
+- [All repair services](${SITE_URL}/services) — Browse available repair services.
+- [All store locations](${SITE_URL}/locations) — Addresses, phone numbers, and hours for every store.
+- [Sitemap](${SITE_URL}/sitemap.xml) — Every page on the site, including blog articles.
+
+## Repair Services
+
+- [Screen replacement](${SITE_URL}/services/screen-replacement) — Display assembly replacement; listed from $59.
+- [Back glass repair](${SITE_URL}/services/back-glass-repair) — Rear-glass repair; listed from $69.
+- [Charging port replacement](${SITE_URL}/services/charging-port-replacement) — Charging and data-transfer port repair; listed from $49.
+- [Battery replacement](${SITE_URL}/services/battery-replacement) — Battery replacement and power diagnostics; listed from $45.
+- [Camera replacement](${SITE_URL}/services/camera-replacement) — Camera module and lens repair; listed from $55.
+- [Water damage repair](${SITE_URL}/services/water-damage-repair) — Liquid damage repair and data recovery; listed from $79.
+
+## Store Locations
+
+- [Cumberland Mall — Atlanta, Georgia](${SITE_URL}/locations/cumberland-mall)
+- [Perimeter Mall — Dunwoody, Georgia](${SITE_URL}/locations/perimeter-mall)
+- [Southlake Mall — Morrow, Georgia](${SITE_URL}/locations/southlake-mall)
+- [Augusta Mall — Augusta, Georgia](${SITE_URL}/locations/augusta-mall)
+- [Lynnhaven Mall — Virginia Beach, Virginia](${SITE_URL}/locations/lynnhaven-mall)
+- [Carolina Place Mall — Pineville, North Carolina](${SITE_URL}/locations/carolina-place-mall)
+- [Twelve Oaks Mall — Novi, Michigan](${SITE_URL}/locations/twelve-oaks-mall)
+- [Great Lakes Crossing — Auburn Hills, Michigan](${SITE_URL}/locations/great-lakes-crossing)
+
+## Optional
+
+- [Certified pre-owned phones](${SITE_URL}/pre-owned) — Unlocked pre-owned phones with a 60-day warranty.
+- [Shop pre-owned Apple iPhones](${SITE_URL}/pre-owned/apple) — Certified pre-owned, unlocked iPhones with a 60-day warranty.
+- [Shop pre-owned Samsung Galaxy phones](${SITE_URL}/pre-owned/samsung) — Certified pre-owned, unlocked Galaxy phones with a 60-day warranty.
+- [Accessories](${SITE_URL}/accessories) — Cases, screen protectors, chargers, and cables.
+- [About Mobile Care USA](${SITE_URL}/about) — Company background and repair standards.
+- [FAQs](${SITE_URL}/faqs) — Answers about repairs, pricing, timing, and warranty.
+- [Blog](${SITE_URL}/blog) — Repair guides and device care tips.
+`
 
 export function GET() {
-  const lines = [
-    "# Mobile Care USA",
-    "",
-    "> Mobile Care USA is a walk-in phone, tablet, and laptop repair company with 8 stores inside shopping malls in Georgia, Virginia, North Carolina, and Michigan. Most repairs are finished the same day with a 30-day parts and labor warranty. Diagnostics are free and no appointment is needed. The stores also sell certified pre-owned iPhone and Samsung Galaxy phones (unlocked, never repaired, 60-day warranty) and phone accessories.",
-    "",
-    "Key facts:",
-    "- Walk-ins welcome at every store. Free diagnostic and a fixed quote before any work starts.",
-    "- Most screen, battery, and charging port repairs take 30 to 60 minutes.",
-    "- 30-day parts and labor warranty on every repair.",
-    "- Repairs iPhone, Samsung Galaxy, Google Pixel, iPad and other tablets, MacBook and Windows laptops, Apple Watch, and game consoles.",
-    "- Trade-in credit toward a new or certified pre-owned phone.",
-    "",
-    "## Repair services and starting prices",
-    "",
-    ...services.map(
-      (s) => `- [${s.name}](${SITE_URL}/services/${s.slug}): from ${s.priceFrom}, typically ${s.turnaround}. ${s.tagline}.`,
-    ),
-    "",
-    "## Store locations",
-    "",
-    ...locations.map(
-      (l) =>
-        `- [Mobile Care USA, ${l.name}](${SITE_URL}/locations/${l.slug}): ${l.address}, ${l.city}, ${l.state} ${l.zip}. Phone ${l.phone}. Hours: ${hours(l)}. Serves ${[l.city, ...l.nearby].join(", ")}.`,
-    ),
-    "",
-    "## Certified pre-owned phones",
-    "",
-    ...preOwnedBrands.map(
-      (b) => `- [${b.name}](${SITE_URL}/pre-owned/${b.slug}): ${b.series.map((s) => s.name).join(", ")}.`,
-    ),
-    "",
-    "## Common questions",
-    "",
-    ...homeFaqs.map((f) => `- ${f.question} ${f.answer}`),
-    "",
-    "## Pages",
-    "",
-    `- [Home](${SITE_URL}/)`,
-    `- [All repair services](${SITE_URL}/services)`,
-    `- [All store locations](${SITE_URL}/locations)`,
-    `- [Accessories](${SITE_URL}/accessories)`,
-    `- [About Mobile Care USA](${SITE_URL}/about)`,
-    `- [FAQs](${SITE_URL}/faqs)`,
-    `- [Blog](${SITE_URL}/blog)`,
-    "",
-    "## Optional",
-    "",
-    `- [Sitemap](${SITE_URL}/sitemap.xml): every page, including blog articles.`,
-    "",
-  ]
-  return new Response(lines.join("\n"), {
+  return new Response(LLMS_TXT, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   })
 }
